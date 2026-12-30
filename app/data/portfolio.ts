@@ -621,8 +621,6 @@ export const I18N = {
       phSubject: "Opportunité Développeur Full Stack Java",
       phMessage: "Parlez-moi du poste ou du projet...",
       submitBtn: "Envoyer le message",
-      formNote:
-        "Le formulaire ouvre votre client email avec le message pré-rempli vers ahorigue@gmail.com.",
     },
     modal: {
       highlightsLabel: "Points clés",
@@ -718,8 +716,6 @@ export const I18N = {
       phSubject: "Junior Full Stack Java Developer role",
       phMessage: "Tell me about the role or project...",
       submitBtn: "Send Message",
-      formNote:
-        "Submitting opens your email client pre-addressed to ahorigue@gmail.com.",
     },
     modal: {
       highlightsLabel: "Key Highlights",

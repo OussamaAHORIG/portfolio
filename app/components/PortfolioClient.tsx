@@ -72,6 +72,7 @@ export default function PortfolioClient() {
     subject: "",
     message: "",
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const modalCloseBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -247,12 +248,14 @@ export default function PortfolioClient() {
     }
   }, [showToast, t.toast.copied, t.toast.copyFail]);
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
     const name = formValues.name.trim();
     const email = formValues.email.trim();
     const subject = formValues.subject.trim();
     const message = formValues.message.trim();
+
     const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 
     if (!name || !emailOk || !subject || !message) {
@@ -260,13 +263,49 @@ export default function PortfolioClient() {
       return;
     }
 
-    const body = `${message}\n\n---\n${name}\n${email}`;
-    const mailto = `mailto:${PROFILE_DATA.email}?subject=${encodeURIComponent(
-      subject
-    )}&body=${encodeURIComponent(body)}`;
-    showToast(t.toast.mailReady);
-    window.location.href = mailto;
-    setFormValues({ name: "", email: "", subject: "", message: "" });
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch("https://formspree.io/f/myejvydv", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          _replyto: email,
+          subject,
+          message,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to send message");
+      }
+
+      showToast(
+        lang === "fr"
+          ? "Message envoyé avec succès !"
+          : "Message sent successfully!"
+      );
+
+      setFormValues({
+        name: "",
+        email: "",
+        subject: "",
+        message: "",
+      });
+    } catch {
+      showToast(
+        lang === "fr"
+          ? "Échec de l'envoi. Veuillez réessayer."
+          : "Failed to send. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const navItems: { id: NavId; label: string }[] = [
@@ -948,12 +987,21 @@ export default function PortfolioClient() {
                       alignItems: "center",
                     }}
                   >
-                    <button type="submit" className="btn btn-primary">
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                      disabled={isSubmitting}
+                    >
                       <SendIcon />
-                      <span>{t.contact.submitBtn}</span>
+                      <span>
+                        {isSubmitting
+                          ? lang === "fr"
+                            ? "Envoi..."
+                            : "Sending..."
+                          : t.contact.submitBtn}
+                      </span>
                     </button>
                   </div>
-                  <p className="form-note">{t.contact.formNote}</p>
                 </form>
               </div>
             </div>
